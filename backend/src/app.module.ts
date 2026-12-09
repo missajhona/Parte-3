@@ -12,11 +12,13 @@ import { NotificacionesModule } from './modules/notificaciones/notificaciones.mo
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ClientesModule } from './modules/clientes/clientes.module';
 import { TecnicosModule } from './modules/tecnicos/tecnicos.module';
+import { MailModule } from './modules/mail/mail.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
+    MailModule,
     AuthModule,
     CatalogosModule,
     UsuariosModule,

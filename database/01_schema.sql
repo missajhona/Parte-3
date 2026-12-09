@@ -21,6 +21,7 @@ CREATE TABLE usuarios (
   email          VARCHAR(120) NOT NULL UNIQUE,
   password_hash  VARCHAR(255) NOT NULL,
   activo         BOOLEAN      NOT NULL DEFAULT TRUE,
+  email_verificado BOOLEAN    NOT NULL DEFAULT TRUE, -- FALSE en el autorregistro hasta confirmar el correo
   creado_en      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
   actualizado_en TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
@@ -29,7 +30,9 @@ CREATE INDEX idx_usuarios_rol ON usuarios(rol_id);
 CREATE TABLE tokens_recuperacion (
   id         SERIAL PRIMARY KEY,
   usuario_id INTEGER      NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
-  token_hash VARCHAR(255) NOT NULL,
+  tipo       VARCHAR(20)  NOT NULL DEFAULT 'recuperacion'
+             CHECK (tipo IN ('recuperacion', 'verificacion')),
+  token_hash VARCHAR(255) NOT NULL UNIQUE,  -- SHA-256 del token enviado por correo; el token no se guarda
   expira_en  TIMESTAMPTZ  NOT NULL,
   usado      BOOLEAN      NOT NULL DEFAULT FALSE,
   creado_en  TIMESTAMPTZ  NOT NULL DEFAULT NOW()

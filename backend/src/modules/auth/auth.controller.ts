@@ -23,6 +23,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { RoleNombre } from '../usuarios/enums/role-nombre.enum';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { EmailDto, RegistroDto, TokenCorreoDto } from './dto/registro.dto';
 
 @ApiTags('Autenticación')
 @Controller('auth')
@@ -36,6 +37,29 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Credenciales inválidas' })
   async login(@Body() dto: LoginDto): Promise<TokenResponseDto> {
     return this.authService.login(dto);
+  }
+
+  @Post('registro')
+  @ApiOperation({ summary: 'Crear cuenta de cliente (pública). Envía un enlace para confirmar el correo' })
+  @ApiResponse({ status: 201, description: 'Cuenta creada, pendiente de confirmar el correo' })
+  @ApiResponse({ status: 409, description: 'Correo o RUC ya registrado' })
+  async registro(@Body() dto: RegistroDto) {
+    return this.authService.registro(dto);
+  }
+
+  @Post('verificar-correo')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Confirmar el correo con el token del enlace' })
+  @ApiResponse({ status: 400, description: 'Enlace inválido, usado o vencido' })
+  async verificarCorreo(@Body() dto: TokenCorreoDto) {
+    return this.authService.verificarCorreo(dto.token);
+  }
+
+  @Post('reenviar-verificacion')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Reenviar el enlace de confirmación (respuesta idéntica exista o no el correo)' })
+  async reenviarVerificacion(@Body() dto: EmailDto) {
+    return this.authService.reenviarVerificacion(dto.email);
   }
 
   @Post('register')
@@ -60,7 +84,7 @@ export class AuthController {
 
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Solicitar restablecimiento de contraseña' })
+  @ApiOperation({ summary: 'Enviar al correo un enlace para restablecer la contraseña' })
   @ApiResponse({ status: 200, description: 'Email enviado si existe' })
   async forgotPassword(@Body() dto: ForgotPasswordDto): Promise<{ message: string }> {
     return this.authService.forgotPassword(dto);
@@ -68,7 +92,7 @@ export class AuthController {
 
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Restablecer contraseña con token' })
+  @ApiOperation({ summary: 'Restablecer la contraseña con el token del enlace' })
   @ApiResponse({ status: 200, description: 'Contraseña actualizada' })
   @ApiResponse({ status: 400, description: 'Token inválido o expirado' })
   async resetPassword(@Body() dto: ResetPasswordDto): Promise<{ message: string }> {

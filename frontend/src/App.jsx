@@ -8,6 +8,9 @@ import { ROLES } from './config/constants.js';
 // Carga diferida por ruta (code splitting).
 const Login = lazy(() => import('./pages/auth/Login.jsx'));
 const RecuperarPassword = lazy(() => import('./pages/auth/RecuperarPassword.jsx'));
+const Registro = lazy(() => import('./pages/auth/Registro.jsx'));
+const VerificarCorreo = lazy(() => import('./pages/auth/VerificarCorreo.jsx'));
+const RestablecerPassword = lazy(() => import('./pages/auth/RestablecerPassword.jsx'));
 const Inicio = lazy(() => import('./pages/Inicio.jsx'));
 const SolicitudesList = lazy(() => import('./pages/solicitudes/SolicitudesList.jsx'));
 const SolicitudNueva = lazy(() => import('./pages/solicitudes/SolicitudNueva.jsx'));
@@ -29,7 +32,11 @@ export default function App() {
         <Route element={<PublicOnlyRoute />}>
           <Route path="/login" element={<Login />} />
           <Route path="/recuperar-password" element={<RecuperarPassword />} />
+          <Route path="/registro" element={<Registro />} />
         </Route>
+        {/* Enlaces de los correos: funcionan con o sin sesión abierta */}
+        <Route path="/verificar-correo" element={<VerificarCorreo />} />
+        <Route path="/restablecer-password" element={<RestablecerPassword />} />
 
         {/* Rutas privadas: requieren sesión */}
         <Route element={<ProtectedRoute roles={TODOS} />}>

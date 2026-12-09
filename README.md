@@ -85,11 +85,34 @@ npm run dev                          # http://localhost:5173
 | Técnico | tecnico1@servigest.ec, tecnico2@servigest.ec |
 | Cliente | cliente1@empresa1.ec, cliente2@empresa2.ec |
 
+## Cuentas de usuario y correo electrónico
+- **Crear cuenta:** en la pantalla de ingreso, *Crear cuenta* registra a una empresa como **cliente**
+  (RUC, razón social, contacto, correo y contraseña segura). La cuenta queda inactiva hasta que el usuario abre
+  el enlace de confirmación que llega a su correo (vence en 24 h); así se valida que el correo es suyo.
+  Las cuentas internas (administrador, coordinador, técnico) las crea el administrador desde el menú.
+- **Recuperar contraseña:** *¿Olvidaste tu contraseña?* envía al correo un enlace de un solo uso (vence en 1 h)
+  para elegir una contraseña nueva. La respuesta es la misma exista o no el correo, para no revelar qué cuentas existen.
+- Los enlaces se guardan en la base solo como hash SHA-256; pedir un enlace nuevo anula el anterior.
+
+### Configurar el envío de correos
+En `backend/.env` complete las variables `SMTP_*` (ver `backend/.env.example`). Ejemplo con Gmail, usando una
+*contraseña de aplicación* de la cuenta (no la contraseña normal):
+```
+FRONTEND_URL=http://localhost:5173
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=cuenta@gmail.com
+SMTP_PASS=xxxxxxxxxxxxxxxx
+MAIL_FROM="ServiGest Ecuador <cuenta@gmail.com>"
+```
+Si `SMTP_HOST` queda vacío (desarrollo), los correos no salen: se guardan como HTML en `backend/outbox/`
+y el enlace se imprime en la consola del backend, para probar el flujo sin servidor de correo.
+
 ## Pruebas
 ```powershell
 cd backend
 npm test             # unitarias: reglas de negocio críticas (no requieren base)
-npm run test:e2e     # integración de endpoints contra la base semilla
+npm run test:e2e     # integración de endpoints contra la base semilla (incluye registro y recuperación)
 ```
 Las pruebas de integración crean una solicitud nueva en cada ejecución; para volver al estado inicial,
 ejecute de nuevo `database\crear_bd.ps1`.

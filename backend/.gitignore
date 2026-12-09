@@ -42,3 +42,6 @@ prisma/migrations/.migration_lock.toml
 
 # Adjuntos subidos por los usuarios
 uploads/
+
+# Correos de desarrollo (sin SMTP)
+outbox/

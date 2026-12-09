@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { authService } from '../../api/services.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useForm } from '../../hooks/useForm.js';
 import { email, minLength, required } from '../../utils/validators.js';
@@ -24,6 +25,7 @@ export default function Login() {
   const location = useLocation();
   const [error, setError] = useState(null);
   const [showPass, setShowPass] = useState(false);
+  const [reenvio, setReenvio] = useState('');
 
   const form = useForm(
     { email: '', password: '' },
@@ -36,6 +38,7 @@ export default function Login() {
   const onSubmit = form.handleSubmit(
     async ({ email: correo, password }) => {
       setError(null);
+      setReenvio('');
       const usuario = await login(correo.trim().toLowerCase(), password);
       toast.success(`Bienvenido/a, ${usuario.nombre}`);
       navigate(location.state?.from?.pathname || '/', { replace: true });
@@ -51,6 +54,18 @@ export default function Login() {
         <p className="muted auth-sub">Ingresa con tu cuenta para continuar.</p>
 
         <ErrorState error={error} />
+        {error?.status === 403 && !reenvio && (
+          <button
+            type="button" className="btn btn-outline btn-block"
+            onClick={async () => {
+              const r = await authService.reenviarVerificacion(form.values.email.trim().toLowerCase()).catch(() => null);
+              setReenvio(r?.message || 'Si el correo está pendiente de confirmar, recibirás un nuevo enlace.');
+            }}
+          >
+            Reenviar enlace de confirmación
+          </button>
+        )}
+        {reenvio && <div className="alert alert-success" role="status"><span className="alert-icon"><Icon name="check" /></span><div className="alert-text">{reenvio}</div></div>}
 
         <FormField form={form} name="email" label="Correo electrónico" type="email" autoComplete="username" placeholder="nombre@empresa.ec" required />
         <div className="field-with-action">
@@ -66,6 +81,7 @@ export default function Login() {
         <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={form.submitting}>
           {form.submitting ? 'Ingresando…' : <>Iniciar sesión <Icon name="arrow" size={18} /></>}
         </button>
+        <p className="center small auth-alt">¿Tu empresa aún no tiene cuenta? <Link to="/registro">Crear cuenta</Link></p>
 
         {/* Accesos rápidos con los usuarios del script database/02_seed.sql (solo en desarrollo). */}
         {import.meta.env.DEV && (

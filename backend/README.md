@@ -19,6 +19,9 @@ La base se crea con `..\database\crear_bd.ps1` (ver el README de la raíz). Docu
 | `DATABASE_URL` | `postgresql://usuario:clave@host:puerto/servigest?schema=public` |
 | `JWT_SECRET` / `JWT_ACCESS_TTL` | Firma y duración (segundos) del token de acceso |
 | `UPLOADS_DIR` | Carpeta de adjuntos (por defecto `uploads/`) |
+| `FRONTEND_URL` | Dirección del frontend; arma los enlaces de los correos |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Servidor de correo. Vacío = los correos se guardan en `MAIL_OUTBOX_DIR` (`outbox/`) |
+| `RESET_TOKEN_TTL_HOURS` / `VERIFY_TOKEN_TTL_HOURS` | Vigencia de los enlaces de recuperación (1 h) y de confirmación (24 h) |
 
 ## Estructura
 ```
@@ -35,6 +38,7 @@ src/
     │   └── reglas-negocio.ts  reglas puras (transiciones, SLA, elegibilidad del técnico…)
     ├── asignaciones/       asignar, reasignar (justificada), desasignar, candidatos por especialidad y carga
     ├── clientes/ tecnicos/ usuarios/ catalogos/   mantenimiento
+    ├── mail/               envío de correos (nodemailer/SMTP o bandeja local outbox/)
     ├── notificaciones/     persistencia + gateway Socket.IO (namespace /notificaciones)
     └── dashboard/          indicadores por estado, prioridad, técnico, SLA y tendencia
 ```
@@ -42,7 +46,10 @@ src/
 ## Endpoints principales
 | Método | Ruta | Roles |
 |---|---|---|
-| POST | `/api/auth/login` | público |
+| POST | `/api/auth/login` | público (403 si el correo no está confirmado) |
+| POST | `/api/auth/registro` | público: crea un cliente y envía el enlace de confirmación |
+| POST | `/api/auth/verificar-correo` `{ token }` · `/api/auth/reenviar-verificacion` `{ email }` | público |
+| POST | `/api/auth/forgot-password` `{ email }` · `/api/auth/reset-password` `{ token, password }` | público |
 | GET | `/api/auth/me` · PUT `/api/auth/password` | autenticado |
 | GET | `/api/solicitudes?page&limit&estado&prioridad&categoriaId&clienteId&tecnicoId&fechaDesde&fechaHasta&vencidas&search` | todos (cada rol ve lo suyo) |
 | POST | `/api/solicitudes` | admin, coordinador, cliente |

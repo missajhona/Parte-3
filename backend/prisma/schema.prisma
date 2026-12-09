@@ -209,7 +209,8 @@ model tecnicos {
 model tokens_recuperacion {
   id         Int      @id @default(autoincrement())
   usuario_id Int
-  token_hash String   @db.VarChar(255)
+  tipo       String   @default("recuperacion") @db.VarChar(20)
+  token_hash String   @unique @db.VarChar(255)
   expira_en  DateTime @db.Timestamptz(6)
   usado      Boolean  @default(false)
   creado_en  DateTime @default(now()) @db.Timestamptz(6)
@@ -226,6 +227,7 @@ model usuarios {
   email               String                @unique @db.VarChar(120)
   password_hash       String                @db.VarChar(255)
   activo              Boolean               @default(true)
+  email_verificado    Boolean               @default(true)
   creado_en           DateTime              @default(now()) @db.Timestamptz(6)
   actualizado_en      DateTime              @default(now()) @db.Timestamptz(6)
   adjuntos            adjuntos[]

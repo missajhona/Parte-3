@@ -23,9 +23,9 @@ export const integerRange = (min, max) => (v) => {
 };
 
 export const strongPassword = () => (v) =>
-  !v || (/[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v) && v.length >= 8)
+  !v || (/[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v) && /[^A-Za-z0-9]/.test(v) && v.length >= 8)
     ? null
-    : 'Mínimo 8 caracteres con mayúscula, minúscula y número';
+    : 'Mínimo 8 caracteres con mayúscula, minúscula, número y símbolo';
 
 export const matches = (other, msg = 'Los valores no coinciden') => (v, all) => (v === all[other] ? null : msg);
 

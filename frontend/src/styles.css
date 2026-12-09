@@ -385,6 +385,11 @@ code { background: var(--primary-soft); color: var(--primary); padding: .05rem .
 .icon-circle { width: 52px; height: 52px; border-radius: 16px; background: var(--grad); color: #fff; display: grid; place-items: center; box-shadow: 0 10px 22px -10px rgba(13, 148, 136, .85); }
 .auth-row { display: flex; justify-content: flex-end; margin: -.4rem 0 .9rem; }
 .back-link { margin-top: .9rem; }
+.auth-card.wide { width: min(620px, 100%); }
+.auth-alt { margin: .9rem 0 0; color: var(--text-2); }
+.auth-alt a { font-weight: 600; }
+.auth-card .form-grid { margin-bottom: .4rem; }
+@media (max-width: 640px) { .auth-card .form-grid { grid-template-columns: 1fr; } }
 .demo-box { background: var(--surface-2); border: 1px dashed #99f6e4; border-radius: 14px; padding: .8rem .9rem; margin-top: 1rem; color: var(--text-2); }
 .demo-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; }
 

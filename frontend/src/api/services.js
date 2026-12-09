@@ -49,6 +49,10 @@ export const authService = {
     data(api.post('/auth/login', { email, password })).then((r) => ({ token: r.accessToken, usuario: toUsuario(r.user) })),
   logout: () => data(api.post('/auth/logout')).catch(() => null),
   forgotPassword: (email) => data(api.post('/auth/forgot-password', { email })),
+  resetPassword: (token, password) => data(api.post('/auth/reset-password', { token, password })),
+  registro: (datos) => data(api.post('/auth/registro', datos)),
+  verificarCorreo: (token) => data(api.post('/auth/verificar-correo', { token })),
+  reenviarVerificacion: (email) => data(api.post('/auth/reenviar-verificacion', { email })),
   me: () => data(api.get('/auth/me')).then(toUsuario),
   changePassword: (actual, nueva) => data(api.put('/auth/password', { actual, nueva })),
 };

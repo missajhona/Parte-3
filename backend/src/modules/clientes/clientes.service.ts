@@ -52,7 +52,7 @@ export class ClientesService {
   }
 
   /** Crea el usuario de acceso (rol cliente), el cliente y su sede matriz. */
-  async create(dto: CreateClienteDto) {
+  async create(dto: CreateClienteDto, opciones: { emailVerificado?: boolean } = {}) {
     if (!rucValido(dto.ruc)) throw new UnprocessableEntityException('RUC inválido');
     if (await this.prisma.clientes.findUnique({ where: { ruc: dto.ruc } })) {
       throw new ConflictException('Ya existe un cliente con ese RUC');
@@ -65,7 +65,7 @@ export class ClientesService {
 
     const cliente = await this.prisma.$transaction(async (tx) => {
       const u = await tx.usuarios.create({
-        data: { rol_id: rol.id, nombre: dto.nombre, apellido: dto.apellido, email: dto.email, password_hash: hash, activo: dto.activo ?? true },
+        data: { rol_id: rol.id, nombre: dto.nombre, apellido: dto.apellido, email: dto.email, password_hash: hash, activo: dto.activo ?? true, email_verificado: opciones.emailVerificado ?? true },
       });
       const c = await tx.clientes.create({
         data: {

@@ -3,6 +3,8 @@
  * Requieren la base `servigest` cargada con database/crear_bd.ps1 (datos semilla)
  * y la variable DATABASE_URL del archivo .env.
  */
+import { readdirSync, readFileSync } from 'fs';
+import { join, resolve } from 'path';
 import { config } from 'dotenv';
 config({ quiet: true });
 import { INestApplication, ValidationPipe } from '@nestjs/common';
@@ -176,6 +178,58 @@ describe('API ServiGest (integración)', () => {
         expect(hist.body.length).toBeGreaterThanOrEqual(3);
         await request(app.getHttpServer()).delete(`/api/solicitudes/${id}`).set(auth('admin')).expect(422);
       });
+    });
+  });
+
+  describe('Cuentas: autorregistro, confirmación de correo y recuperación', () => {
+    // Sin SMTP_HOST, el MailService guarda cada correo como HTML en MAIL_OUTBOX_DIR.
+    const bandeja = resolve(process.env.MAIL_OUTBOX_DIR ?? 'outbox');
+    const sufijo = Date.now().toString().slice(-7);
+    const email = `e2e${sufijo}@prueba.ec`;
+    const enlace = (ruta: string) => {
+      const archivos = readdirSync(bandeja).filter((f) => f.includes(email)).sort();
+      const html = readFileSync(join(bandeja, archivos[archivos.length - 1]), 'utf8');
+      return html.match(new RegExp(`${ruta}\\?token=([a-f0-9]+)`))?.[1] as string;
+    };
+    const registro = {
+      ruc: `09${sufijo.padStart(8, '0')}001`, razonSocial: 'Empresa E2E', nombre: 'Prueba', apellido: 'Integración',
+      email, password: 'Registro2026*',
+    };
+
+    it('POST /api/auth/registro es público y crea la cuenta pendiente de confirmar', async () => {
+      const res = await request(app.getHttpServer()).post('/api/auth/registro').send(registro).expect(201);
+      expect(res.body.email).toBe(email);
+    });
+
+    it('rechaza un correo ya registrado (409)', () =>
+      request(app.getHttpServer())
+        .post('/api/auth/registro')
+        .send({ ...registro, ruc: `09${(Number(sufijo) + 1).toString().padStart(8, '0')}001` })
+        .expect(409));
+
+    it('no permite ingresar sin confirmar el correo (403)', () =>
+      request(app.getHttpServer()).post('/api/auth/login').send({ email, password: registro.password }).expect(403));
+
+    it('confirma el correo con el enlace enviado y el enlace no se reutiliza', async () => {
+      const token = enlace('verificar-correo');
+      await request(app.getHttpServer()).post('/api/auth/verificar-correo').send({ token }).expect(200);
+      await request(app.getHttpServer()).post('/api/auth/verificar-correo').send({ token }).expect(400);
+      const res = await request(app.getHttpServer()).post('/api/auth/login').send({ email, password: registro.password }).expect(200);
+      expect(res.body.user.rol).toBe('cliente');
+    });
+
+    it('forgot-password responde igual exista o no el correo', async () => {
+      const a = await request(app.getHttpServer()).post('/api/auth/forgot-password').send({ email }).expect(200);
+      const b = await request(app.getHttpServer()).post('/api/auth/forgot-password').send({ email: 'nadie@prueba.ec' }).expect(200);
+      expect(a.body.message).toBe(b.body.message);
+    });
+
+    it('restablece la contraseña con el enlace del correo, una sola vez', async () => {
+      const token = enlace('restablecer-password');
+      await request(app.getHttpServer()).post('/api/auth/reset-password').send({ token, password: 'Nueva2026*' }).expect(200);
+      await request(app.getHttpServer()).post('/api/auth/reset-password').send({ token, password: 'Otra2026*' }).expect(400);
+      await request(app.getHttpServer()).post('/api/auth/login').send({ email, password: registro.password }).expect(401);
+      await request(app.getHttpServer()).post('/api/auth/login').send({ email, password: 'Nueva2026*' }).expect(200);
     });
   });
 

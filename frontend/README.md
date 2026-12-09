@@ -46,7 +46,8 @@ src/
 ## Mapa de rutas y protección por rol
 | Ruta | Admin | Coordinador | Técnico | Cliente |
 |---|:-:|:-:|:-:|:-:|
-| `/login`, `/recuperar-password` | públicas (solo sin sesión) ||||
+| `/login`, `/registro`, `/recuperar-password` | públicas (solo sin sesión) ||||
+| `/verificar-correo`, `/restablecer-password` | públicas (destino de los enlaces del correo) ||||
 | `/` Inicio | ✔ | ✔ | ✔ | ✔ |
 | `/solicitudes` (listado filtrado y paginado) | ✔ todas | ✔ todas | ✔ asignadas | ✔ propias |
 | `/solicitudes/:id` (detalle + historial) | ✔ | ✔ | ✔ | ✔ |
